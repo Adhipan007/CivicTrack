@@ -1,0 +1,21 @@
+{
+  "name": "civictrack-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "postinstall": "npm --prefix frontend install --no-audit --no-fund",
+    "predev": "test -x frontend/node_modules/.bin/vite || npm --prefix frontend install --no-audit --no-fund",
+    "dev": "npm --prefix frontend run dev",
+    "start": "npm --prefix frontend run preview",
+    "prebuild": "test -x frontend/node_modules/.bin/vite || npm --prefix frontend install --no-audit --no-fund",
+    "build": "npm --prefix frontend run build",
+    "preview": "npm --prefix frontend run preview",
+    "clean": "npm --prefix frontend run clean",
+    "prelint": "test -x frontend/node_modules/.bin/tsc || npm --prefix frontend install --no-audit --no-fund",
+    "lint": "npm --prefix frontend run lint",
+    "pretest": "test -x frontend/node_modules/.bin/tsx || npm --prefix frontend install --no-audit --no-fund",
+    "test": "npm --prefix frontend test",
+    "frontend:install": "npm --prefix frontend install"
+  }
+}
