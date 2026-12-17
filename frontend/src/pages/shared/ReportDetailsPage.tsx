@@ -8,7 +8,20 @@ import {
   MessageSquare,
   Send,
   Trash2,
+  Clock3,
+  User as UserIcon,
+  Sparkles,
+  Shield,
+  UserCog,
+  MessageCircle,
+  Compass,
+  CalendarDays,
+  History,
+  ListChecks,
+  Camera,
+  AlertCircle,
 } from 'lucide-react';
+import { motion } from 'motion/react';
 import { DashboardLayout } from '../../components/DashboardLayout';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import { ErrorBanner, TableSkeleton } from '../../components/FeedbackStates';
@@ -238,6 +251,13 @@ export function ReportDetailsPage() {
   const canDelete =
     user && report ? user.role === 'ADMIN' || canDeleteReportByResident(report, user.id) : false;
 
+  // Theme picks based on viewer role
+  const theme = isAdmin
+    ? { mesh: 'bg-mesh-royal', blobA: 'bg-indigo-400/40', blobB: 'bg-brand-400/40', chip: 'text-indigo-700' }
+    : user?.role === 'STAFF'
+    ? { mesh: 'bg-mesh-warm', blobA: 'bg-warn-400/40', blobB: 'bg-accent-400/40', chip: 'text-warn-700' }
+    : { mesh: 'bg-mesh-cool', blobA: 'bg-brand-400/40', blobB: 'bg-accent-400/40', chip: 'text-brand-700' };
+
   return (
     <DashboardLayout
       title={report ? `${report.referenceNumber}` : 'Report Details'}
@@ -245,7 +265,7 @@ export function ReportDetailsPage() {
       primaryAction={
         <Link
           to={backHref}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 whitespace-nowrap"
+          className="btn btn-outline min-h-[44px] px-3.5 py-2 text-xs whitespace-nowrap"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to list</span>
@@ -255,10 +275,10 @@ export function ReportDetailsPage() {
       {bannerMsg && (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          className="flex items-center gap-2 rounded-xl border border-accent-200/80 bg-accent-50 px-4 py-3 text-sm text-accent-800 animate-fade-up"
         >
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-          <span>{bannerMsg}</span>
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-accent-600" aria-hidden="true" />
+          <span className="font-medium">{bannerMsg}</span>
         </div>
       )}
 
@@ -268,222 +288,285 @@ export function ReportDetailsPage() {
         <TableSkeleton rows={5} />
       ) : report ? (
         <div className="grid gap-6 lg:grid-cols-12">
-          {/* Left column: Report Summary, Photos, Communication, Timeline */}
-          <div className="lg:col-span-8 space-y-6">
-            <section className="rounded-lg border border-slate-200 bg-white p-6">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span className="font-mono font-semibold text-slate-900">
-                      {report.referenceNumber}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{report.categoryName}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="tabular-nums">Reported {formatDate(report.createdAt)}</span>
-                  </div>
-                  <h2 className="mt-2 font-display text-xl font-bold text-slate-900">
-                    {report.title}
-                  </h2>
-                </div>
+          {/* ── Left column ──────────────────────────────── */}
+          <div className="space-y-6 lg:col-span-8">
+            {/* Report summary card */}
+            <motion.section
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="relative overflow-hidden rounded-3xl border border-border bg-surface shadow-card"
+            >
+              {/* Colored header strip */}
+              <div className="relative overflow-hidden p-5 sm:p-6">
+                <div aria-hidden="true" className={`absolute inset-0 ${theme.mesh}`} />
+                <div aria-hidden="true" className="absolute inset-0 bg-grid opacity-30" />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -right-14 -top-14 h-48 w-48 rounded-full blur-3xl animate-drift-blob ${theme.blobA}`}
+                />
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -bottom-16 -left-10 h-48 w-48 rounded-full blur-3xl animate-drift-blob ${theme.blobB}`}
+                  style={{ animationDelay: '3s' }}
+                />
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusBadge status={report.status} />
-                  <PriorityBadge priority={report.priority} />
-                  {report.overdue && <OverdueFlag />}
+                <div className="relative flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="rounded-md bg-ink-900 px-2 py-0.5 font-mono font-semibold text-white">
+                        {report.referenceNumber}
+                      </span>
+                      <span className="rounded-md bg-white/80 px-2 py-0.5 font-medium text-ink-700 backdrop-blur">
+                        {report.categoryName}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-ink-500">
+                        <CalendarDays className="h-3 w-3" aria-hidden="true" />
+                        Reported {formatDate(report.createdAt)}
+                      </span>
+                    </div>
+                    <h2 className="mt-3 font-display text-xl font-bold tracking-tight text-ink-900 sm:text-2xl text-balance">
+                      {report.title}
+                    </h2>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge status={report.status} />
+                    <PriorityBadge priority={report.priority} />
+                    {report.overdue && <OverdueFlag />}
+                  </div>
                 </div>
               </div>
 
-              {editing ? (
-                <form onSubmit={handleEditSave} className="mt-5 space-y-4 border-t border-slate-200 pt-5">
-                  <div>
-                    <label htmlFor="edit-title" className="block text-xs font-medium text-slate-700">
-                      Title
-                    </label>
-                    <input
-                      id="edit-title"
-                      type="text"
-                      required
-                      value={editTitle}
-                      onChange={(e) => setEditTitle(e.target.value)}
-                      className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-                  {categories.length > 0 && (
+              <div className="p-5 sm:p-6">
+                {editing ? (
+                  <form onSubmit={handleEditSave} className="space-y-4">
                     <div>
-                      <label htmlFor="edit-cat" className="block text-xs font-medium text-slate-700">
-                        Category
+                      <label htmlFor="edit-title" className="block text-xs font-semibold text-ink-700">
+                        Title
                       </label>
-                      <select
-                        id="edit-cat"
-                        value={editCategoryId}
-                        onChange={(e) => setEditCategoryId(e.target.value)}
-                        className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
-                      >
-                        {categories.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
+                      <input
+                        id="edit-title"
+                        type="text"
+                        required
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        className="input mt-1.5"
+                      />
                     </div>
-                  )}
-                  <div>
-                    <label htmlFor="edit-loc" className="block text-xs font-medium text-slate-700">
-                      Location
-                    </label>
-                    <input
-                      id="edit-loc"
-                      type="text"
-                      required
-                      value={editLocation}
-                      onChange={(e) => setEditLocation(e.target.value)}
-                      className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="edit-desc" className="block text-xs font-medium text-slate-700">
-                      Description
-                    </label>
-                    <textarea
-                      id="edit-desc"
-                      rows={4}
-                      required
-                      value={editDescription}
-                      onChange={(e) => setEditDescription(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
-                    />
-                  </div>
-                  <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                    <button
-                      type="button"
-                      onClick={() => setEditing(false)}
-                      className="min-h-[44px] rounded-md border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={actionBusy}
-                      className="min-h-[44px] rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800"
-                    >
-                      Save Edits
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <>
-                  <p className="mt-4 text-sm leading-relaxed text-slate-700 whitespace-pre-line">
-                    {report.description}
-                  </p>
-
-                  <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-slate-200 pt-4 text-xs text-slate-600">
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-                      <span>{report.location}</span>
-                    </span>
-                    {report.latitude !== null && report.longitude !== null && (
-                      <span className="font-mono text-slate-500">
-                        {report.latitude.toFixed(4)}, {report.longitude.toFixed(4)}
-                      </span>
-                    )}
-                  </div>
-
-                  {(canResidentEdit || canDelete) && (
-                    <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4">
-                      {canResidentEdit && (
-                        <button
-                          type="button"
-                          onClick={() => setEditing(true)}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    {categories.length > 0 && (
+                      <div>
+                        <label htmlFor="edit-cat" className="block text-xs font-semibold text-ink-700">
+                          Category
+                        </label>
+                        <select
+                          id="edit-cat"
+                          value={editCategoryId}
+                          onChange={(e) => setEditCategoryId(e.target.value)}
+                          className="input mt-1.5 appearance-none pr-8"
                         >
-                          <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Edit Details</span>
-                        </button>
-                      )}
-                      {canDelete && (
-                        <button
-                          type="button"
-                          onClick={() => setDeleteOpen(true)}
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-3.5 py-2 text-xs font-medium text-red-700 hover:bg-red-100"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Delete Report</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
-
-              {report.imageUrls.length > 0 && (
-                <div className="mt-6 border-t border-slate-200 pt-5">
-                  <h3 className="font-display text-sm font-semibold text-slate-900">
-                    Submitted Photographs
-                  </h3>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {report.imageUrls.map((url, idx) => (
-                      <div key={url} className="overflow-hidden rounded-md border border-slate-200 bg-slate-100">
-                        <ImageWithFallback
-                          src={url}
-                          alt={`Issue photo ${idx + 1} for ${report.referenceNumber}`}
-                          className="aspect-[4/3] w-full object-cover"
-                        />
+                          {categories.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.name}
+                            </option>
+                          ))}
+                        </select>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </section>
+                    )}
+                    <div>
+                      <label htmlFor="edit-loc" className="block text-xs font-semibold text-ink-700">
+                        Location
+                      </label>
+                      <input
+                        id="edit-loc"
+                        type="text"
+                        required
+                        value={editLocation}
+                        onChange={(e) => setEditLocation(e.target.value)}
+                        className="input mt-1.5"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="edit-desc" className="block text-xs font-semibold text-ink-700">
+                        Description
+                      </label>
+                      <textarea
+                        id="edit-desc"
+                        rows={4}
+                        required
+                        value={editDescription}
+                        onChange={(e) => setEditDescription(e.target.value)}
+                        className="input mt-1.5 resize-y leading-relaxed"
+                      />
+                    </div>
+                    <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(false)}
+                        className="btn btn-outline min-h-[44px] px-4 py-2 text-xs"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={actionBusy}
+                        className="btn btn-primary min-h-[44px] px-4 py-2 text-xs"
+                      >
+                        Save Edits
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <p className="text-sm leading-relaxed text-ink-700 whitespace-pre-line text-pretty">
+                      {report.description}
+                    </p>
 
-            {/* Communication Thread */}
-            <section className="rounded-lg border border-slate-200 bg-white p-6 space-y-4">
+                    <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-border pt-4 text-xs text-ink-600">
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="h-3.5 w-3.5 text-ink-400" aria-hidden="true" />
+                        <span className="font-medium">{report.location}</span>
+                      </span>
+                      {report.latitude !== null && report.longitude !== null && (
+                        <span className="inline-flex items-center gap-1.5 rounded-md bg-ink-50 px-2 py-1 font-mono text-ink-600">
+                          <Compass className="h-3 w-3" aria-hidden="true" />
+                          {report.latitude.toFixed(4)}, {report.longitude.toFixed(4)}
+                        </span>
+                      )}
+                    </div>
+
+                    {(canResidentEdit || canDelete) && (
+                      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                        {canResidentEdit && (
+                          <button
+                            type="button"
+                            onClick={() => setEditing(true)}
+                            className="btn btn-outline min-h-[44px] px-3.5 py-2 text-xs"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Edit Details</span>
+                          </button>
+                        )}
+                        {canDelete && (
+                          <button
+                            type="button"
+                            onClick={() => setDeleteOpen(true)}
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-danger-200 bg-danger-50 px-3.5 py-2 text-xs font-semibold text-danger-700 transition-colors hover:bg-danger-100"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Delete Report</span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* Photos */}
+                {report.imageUrls.length > 0 && (
+                  <div className="mt-6 border-t border-border pt-5">
+                    <h3 className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-ink-900">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-warn-50 text-warn-600">
+                        <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                      Submitted Photographs
+                    </h3>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      {report.imageUrls.map((url, idx) => (
+                        <motion.div
+                          key={url}
+                          initial={{ opacity: 0, scale: 0.95 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ duration: 0.35, delay: idx * 0.06 }}
+                          className="group relative overflow-hidden rounded-2xl border border-border bg-ink-100 shadow-soft"
+                        >
+                          <ImageWithFallback
+                            src={url}
+                            alt={`Issue photo ${idx + 1} for ${report.referenceNumber}`}
+                            className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <span className="absolute bottom-2 left-2 rounded-md bg-ink-950/70 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                            Photo {idx + 1}
+                          </span>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </motion.section>
+
+            {/* ── Communication Thread ─────────────────────── */}
+            <section className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="flex items-center gap-2 font-display text-base font-semibold text-slate-900">
-                  <MessageSquare className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                <h3 className="flex items-center gap-2 font-display text-base font-semibold tracking-tight text-ink-900">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                    <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                  </span>
                   <span>Communication &amp; Clarifications</span>
                 </h3>
-                <span className="text-xs text-slate-500 tabular-nums">
+                <span className="rounded-full bg-ink-100 px-2.5 py-1 text-xs font-semibold text-ink-600 tabular-nums">
                   {comments.length} {comments.length === 1 ? 'message' : 'messages'}
                 </span>
               </div>
 
               {comments.length === 0 ? (
-                <p className="rounded-md border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-                  No messages yet. Post a comment or respond to staff requests below.
-                </p>
+                <div className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-ink-200 bg-ink-50/60 px-4 py-8 text-center">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-ink-400 shadow-soft animate-float-y">
+                    <MessageCircle className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <p className="text-sm font-medium text-ink-600">
+                    No messages yet. Post a comment or respond to staff requests below.
+                  </p>
+                </div>
               ) : (
-                <div className="divide-y divide-slate-200 rounded-md border border-slate-200">
-                  {comments.map((cmt) => (
-                    <div
+                <div className="space-y-3">
+                  {comments.map((cmt, i) => (
+                    <motion.div
                       key={cmt.id}
-                      className={`p-4 ${
-                        cmt.isClarificationRequest ? 'bg-orange-50/50' : 'bg-white'
+                      initial={{ opacity: 0, y: 8 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: i * 0.04 }}
+                      className={`relative overflow-hidden rounded-2xl border p-4 ${
+                        cmt.isClarificationRequest
+                          ? 'border-warn-200/80 bg-warn-50/60 rail-left-warn'
+                          : 'border-border bg-surface rail-left-brand'
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-slate-900">{cmt.senderName}</span>
-                          <span className="text-slate-400" aria-hidden="true">·</span>
-                          <span className="text-slate-600">{cmt.senderRole}</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-brand-500 to-accent-600 text-[10px] font-bold text-white">
+                            {cmt.senderName.slice(0, 1).toUpperCase()}
+                          </span>
+                          <span className="font-semibold text-ink-900">{cmt.senderName}</span>
+                          <span className="rounded-md bg-ink-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-600">
+                            {cmt.senderRole}
+                          </span>
                           {cmt.isClarificationRequest && (
-                            <span className="rounded border border-orange-200 bg-orange-100 px-1.5 py-0.5 text-[11px] font-medium text-orange-800">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-warn-200/80 bg-warn-100 px-2 py-0.5 text-[11px] font-semibold text-warn-800">
+                              <AlertCircle className="h-3 w-3" aria-hidden="true" />
                               Clarification Requested
                             </span>
                           )}
                         </div>
-                        <span className="text-slate-500 tabular-nums">
+                        <span className="inline-flex items-center gap-1 text-ink-400 tabular-nums">
+                          <Clock3 className="h-3 w-3" aria-hidden="true" />
                           {formatDateTime(cmt.createdAt)}
                         </span>
                       </div>
-                      <p className="mt-2 text-sm text-slate-700 whitespace-pre-line">{cmt.message}</p>
-                    </div>
+                      <p className="mt-3 text-sm text-ink-700 whitespace-pre-line text-pretty">
+                        {cmt.message}
+                      </p>
+                    </motion.div>
                   ))}
                 </div>
               )}
 
-              <form onSubmit={handlePostComment} className="space-y-3 pt-2">
-                <label htmlFor="comment-input" className="block text-xs font-medium text-slate-700">
+              <form
+                onSubmit={handlePostComment}
+                className="space-y-3 rounded-2xl border border-border bg-gradient-to-b from-ink-50/60 to-surface p-4"
+              >
+                <label htmlFor="comment-input" className="block text-xs font-semibold text-ink-700">
                   {user?.role === 'RESIDENT'
                     ? report.status === 'AWAITING_INFORMATION'
                       ? 'Reply to staff clarification request'
@@ -496,16 +579,16 @@ export function ReportDetailsPage() {
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                   placeholder="Write your update or response..."
-                  className="w-full rounded-md border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
+                  className="input resize-y leading-relaxed"
                 />
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   {isStaffOrAdmin ? (
-                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-warn-200/80 bg-warn-50/60 px-2.5 py-1.5 text-xs font-semibold text-warn-800">
                       <input
                         type="checkbox"
                         checked={requestInfo}
                         onChange={(e) => setRequestInfo(e.target.checked)}
-                        className="h-4 w-4 rounded border-slate-300 text-blue-700"
+                        className="h-4 w-4 rounded border-warn-300 accent-warn-600"
                       />
                       <span>Mark as clarification request (moves status to Awaiting Info)</span>
                     </label>
@@ -516,7 +599,7 @@ export function ReportDetailsPage() {
                   <button
                     type="submit"
                     disabled={commentBusy || !commentText.trim()}
-                    className="inline-flex min-h-[44px] w-full sm:w-auto items-center justify-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                    className="btn btn-primary min-h-[44px] w-full px-4 py-2 text-xs sm:w-auto"
                   >
                     <Send className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>{commentBusy ? 'Sending...' : 'Send Message'}</span>
@@ -525,180 +608,234 @@ export function ReportDetailsPage() {
               </form>
             </section>
 
-            {/* Activity Timeline */}
-            <section className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6">
-              <h3 className="font-display text-base font-semibold text-slate-900">
-                Activity History
-              </h3>
-              <ol className="mt-4 divide-y divide-slate-200">
-                {history.map((act) => (
-                  <li key={act.id} className="flex flex-col gap-1.5 py-3 text-sm sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                    <div className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
-                      <div>
-                        <p className="font-medium text-slate-900">{act.description}</p>
-                        <p className="mt-0.5 text-xs text-slate-500">
-                          {act.performedByName || 'System'}
-                          {act.oldValue || act.newValue
-                            ? ` · ${act.oldValue ?? '—'} → ${act.newValue ?? '—'}`
-                            : ''}
-                        </p>
+            {/* ── Activity Timeline ────────────────────────── */}
+            <section className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-6">
+              <div className="flex items-center justify-between">
+                <h3 className="flex items-center gap-2 font-display text-base font-semibold tracking-tight text-ink-900">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-50 text-accent-600">
+                    <History className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  Activity History
+                </h3>
+                <span className="inline-flex items-center gap-1 text-xs text-ink-400 tabular-nums">
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  {history.length} {history.length === 1 ? 'entry' : 'entries'}
+                </span>
+              </div>
+
+              <ol className="relative mt-5">
+                <span
+                  aria-hidden="true"
+                  className="absolute left-[11px] top-1 bottom-1 w-px bg-gradient-to-b from-brand-200 via-border to-transparent"
+                />
+                <div className="space-y-5">
+                  {history.map((act, i) => (
+                    <motion.li
+                      key={act.id}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3, delay: i * 0.04 }}
+                      className="relative flex gap-4 pl-1"
+                    >
+                      <span className="relative z-10 mt-0.5 flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 border-brand-100 bg-surface shadow-soft">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+                      </span>
+                      <div className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-ink-900 text-pretty">
+                            {act.description}
+                          </p>
+                          <p className="mt-0.5 inline-flex flex-wrap items-center gap-1.5 text-xs text-ink-500">
+                            <UserIcon className="h-3 w-3" aria-hidden="true" />
+                            {act.performedByName || 'System'}
+                            {act.oldValue || act.newValue ? (
+                              <span className="ml-1 inline-flex items-center gap-1 rounded-md bg-ink-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink-700">
+                                {act.oldValue ?? '—'} → {act.newValue ?? '—'}
+                              </span>
+                            ) : null}
+                          </p>
+                        </div>
+                        <span className="shrink-0 whitespace-nowrap text-xs text-ink-400 tabular-nums">
+                          {formatDateTime(act.createdAt)}
+                        </span>
                       </div>
-                    </div>
-                    <span className="pl-6 sm:pl-0 text-xs text-slate-500 whitespace-nowrap tabular-nums">
-                      {formatDateTime(act.createdAt)}
-                    </span>
-                  </li>
-                ))}
+                    </motion.li>
+                  ))}
+                </div>
               </ol>
             </section>
           </div>
 
-          {/* Right column: Metadata & Staff/Admin Operations */}
-          <div className="lg:col-span-4 space-y-6">
-            <section className="rounded-lg border border-slate-200 bg-white p-5 space-y-3 text-sm">
-              <h3 className="font-display text-sm font-semibold text-slate-900">
+          {/* ── Right column ─────────────────────────────── */}
+          <div className="space-y-6 lg:col-span-4">
+            {/* Record summary */}
+            <section className="rounded-3xl border border-border bg-surface p-5 shadow-card space-y-4">
+              <h3 className="flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-ink-900">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink-100 text-ink-600">
+                  <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
                 Record Summary
               </h3>
-              <dl className="space-y-2.5 text-xs">
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Submitted by</dt>
-                  <dd className="font-medium text-slate-900">{report.residentName}</dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Assigned Staff</dt>
-                  <dd className="font-medium text-slate-900">
-                    {report.assignedStaffName || 'Unassigned'}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Target SLA Due</dt>
-                  <dd className="font-medium text-slate-900 tabular-nums">
-                    {formatDate(report.dueDate)}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Last Updated</dt>
-                  <dd className="font-medium text-slate-900 tabular-nums">
-                    {formatDate(report.updatedAt)}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">Resolved At</dt>
-                  <dd className="font-medium text-slate-900 tabular-nums">
-                    {formatDate(report.resolvedAt)}
-                  </dd>
-                </div>
+              <dl className="space-y-3 text-xs">
+                {[
+                  { label: 'Submitted by', value: report.residentName },
+                  { label: 'Assigned Staff', value: report.assignedStaffName || 'Unassigned' },
+                  { label: 'Target SLA Due', value: formatDate(report.dueDate), mono: true },
+                  { label: 'Last Updated', value: formatDate(report.updatedAt), mono: true },
+                  { label: 'Resolved At', value: formatDate(report.resolvedAt), mono: true },
+                ].map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex items-start justify-between gap-2 rounded-xl bg-gradient-to-b from-ink-50/60 to-surface px-3 py-2"
+                  >
+                    <dt className="font-medium text-ink-500">{row.label}</dt>
+                    <dd
+                      className={`text-right font-semibold text-ink-900 ${row.mono ? 'tabular-nums' : ''}`}
+                    >
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
               </dl>
             </section>
 
+            {/* Staff/Admin controls */}
             {isStaffOrAdmin && (
-              <section className="rounded-lg border border-slate-200 bg-white p-5 space-y-5">
-                <h3 className="font-display text-sm font-semibold text-slate-900">
-                  {isAdmin ? 'Admin & Triage Controls' : 'Staff Triage Controls'}
-                </h3>
+              <section className="relative overflow-hidden rounded-3xl border border-border bg-surface shadow-card">
+                <div className="relative overflow-hidden p-5">
+                  <div aria-hidden="true" className={`absolute inset-0 ${theme.mesh}`} />
+                  <div aria-hidden="true" className="absolute inset-0 bg-grid opacity-30" />
 
-                {/* Assign (Admin only) */}
-                {isAdmin && (
-                  <div className="space-y-2 border-b border-slate-200 pb-4">
-                    <label htmlFor="staff-assign-select" className="block text-xs font-medium text-slate-700">
-                      Assign Staff Owner
+                  <h3 className="relative flex items-center gap-2 font-display text-sm font-semibold tracking-tight text-ink-900">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-royal text-white shadow-glow">
+                      {isAdmin ? (
+                        <Shield className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <UserCog className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </span>
+                    {isAdmin ? 'Admin & Triage Controls' : 'Staff Triage Controls'}
+                  </h3>
+                </div>
+
+                <div className="space-y-5 p-5">
+                  {/* Assign (Admin only) */}
+                  {isAdmin && (
+                    <div className="space-y-2 border-b border-border pb-4">
+                      <label
+                        htmlFor="staff-assign-select"
+                        className="block text-xs font-semibold text-ink-700"
+                      >
+                        Assign Staff Owner
+                      </label>
+                      <div className="flex gap-2">
+                        <select
+                          id="staff-assign-select"
+                          value={selectedStaff}
+                          onChange={(e) => setSelectedStaff(e.target.value)}
+                          className="input min-h-[44px] flex-1 py-2 text-xs"
+                        >
+                          <option value="">Select staff...</option>
+                          {staffList.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {s.fullName}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          disabled={actionBusy || !selectedStaff}
+                          onClick={() => void handleAssign()}
+                          className="btn btn-primary min-h-[44px] px-3.5 py-2 text-xs"
+                        >
+                          Assign
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Priority */}
+                  <div className="space-y-2">
+                    <label
+                      htmlFor="staff-priority-select"
+                      className="block text-xs font-semibold text-ink-700"
+                    >
+                      Priority Level
                     </label>
                     <div className="flex gap-2">
                       <select
-                        id="staff-assign-select"
-                        value={selectedStaff}
-                        onChange={(e) => setSelectedStaff(e.target.value)}
-                        className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
+                        id="staff-priority-select"
+                        value={selectedPriority}
+                        onChange={(e) => setSelectedPriority(e.target.value as ReportPriority)}
+                        className="input min-h-[44px] flex-1 py-2 text-xs"
                       >
-                        <option value="">Select staff...</option>
-                        {staffList.map((s) => (
-                          <option key={s.id} value={s.id}>
-                            {s.fullName}
+                        {REPORT_PRIORITIES.map((p) => (
+                          <option key={p} value={p}>
+                            {PRIORITY_LABELS[p]}
                           </option>
                         ))}
                       </select>
                       <button
                         type="button"
-                        disabled={actionBusy || !selectedStaff}
-                        onClick={() => void handleAssign()}
-                        className="min-h-[44px] rounded-md bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                        disabled={actionBusy}
+                        onClick={() => void handlePriority()}
+                        className="btn btn-primary min-h-[44px] px-3.5 py-2 text-xs"
                       >
-                        Assign
+                        Save
                       </button>
                     </div>
                   </div>
-                )}
 
-                {/* Priority */}
-                <div className="space-y-2">
-                  <label htmlFor="staff-priority-select" className="block text-xs font-medium text-slate-700">
-                    Priority Level
-                  </label>
-                  <div className="flex gap-2">
-                    <select
-                      id="staff-priority-select"
-                      value={selectedPriority}
-                      onChange={(e) => setSelectedPriority(e.target.value as ReportPriority)}
-                      className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
-                    >
-                      {REPORT_PRIORITIES.map((p) => (
-                        <option key={p} value={p}>
-                          {PRIORITY_LABELS[p]}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      disabled={actionBusy}
-                      onClick={() => void handlePriority()}
-                      className="min-h-[44px] rounded-md bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-                    >
-                      Save
-                    </button>
-                  </div>
-                </div>
-
-                {/* Status Transition */}
-                <form onSubmit={handleStatusUpdate} className="space-y-3 border-t border-slate-200 pt-4">
-                  <div>
-                    <label htmlFor="staff-status-select" className="block text-xs font-medium text-slate-700">
-                      Workflow Status
-                    </label>
-                    <select
-                      id="staff-status-select"
-                      value={selectedStatus}
-                      onChange={(e) => setSelectedStatus(e.target.value as ReportStatus)}
-                      className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900"
-                    >
-                      {REPORT_STATUSES.map((st) => (
-                        <option key={st} value={st}>
-                          {STATUS_LABELS[st]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label htmlFor="staff-status-note" className="block text-xs font-medium text-slate-700">
-                      Progress / Resolution note
-                    </label>
-                    <textarea
-                      id="staff-status-note"
-                      rows={2}
-                      value={statusNote}
-                      onChange={(e) => setStatusNote(e.target.value)}
-                      placeholder="Optional note recorded on activity log..."
-                      className="mt-1 w-full rounded-md border border-slate-300 px-2.5 py-2 text-xs text-slate-900"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={actionBusy}
-                    className="min-h-[44px] w-full rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-60"
+                  {/* Status transition */}
+                  <form
+                    onSubmit={handleStatusUpdate}
+                    className="space-y-3 border-t border-border pt-4"
                   >
-                    {actionBusy ? 'Updating...' : 'Update Report Status'}
-                  </button>
-                </form>
+                    <div>
+                      <label
+                        htmlFor="staff-status-select"
+                        className="block text-xs font-semibold text-ink-700"
+                      >
+                        Workflow Status
+                      </label>
+                      <select
+                        id="staff-status-select"
+                        value={selectedStatus}
+                        onChange={(e) => setSelectedStatus(e.target.value as ReportStatus)}
+                        className="input mt-1.5 min-h-[44px] py-2 text-xs"
+                      >
+                        {REPORT_STATUSES.map((st) => (
+                          <option key={st} value={st}>
+                            {STATUS_LABELS[st]}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="staff-status-note"
+                        className="block text-xs font-semibold text-ink-700"
+                      >
+                        Progress / Resolution note
+                      </label>
+                      <textarea
+                        id="staff-status-note"
+                        rows={2}
+                        value={statusNote}
+                        onChange={(e) => setStatusNote(e.target.value)}
+                        placeholder="Optional note recorded on activity log..."
+                        className="input mt-1.5 resize-y text-xs"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={actionBusy}
+                      className="btn btn-primary min-h-[44px] w-full px-4 py-2 text-xs"
+                    >
+                      {actionBusy ? 'Updating...' : 'Update Report Status'}
+                    </button>
+                  </form>
+                </div>
               </section>
             )}
           </div>

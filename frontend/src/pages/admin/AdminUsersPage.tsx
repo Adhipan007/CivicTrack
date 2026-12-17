@@ -1,5 +1,21 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Search } from 'lucide-react';
+import {
+  Plus,
+  Search,
+  Pencil,
+  Power,
+  Trash2,
+  UserPlus,
+  Users,
+  Shield,
+  ShieldCheck,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  UserCheck,
+  ListFilter,
+} from 'lucide-react';
+import { motion } from 'motion/react';
 import { DashboardLayout } from '../../components/DashboardLayout';
 import { ConfirmModal } from '../../components/ConfirmModal';
 import { EmptyState, ErrorBanner, TableSkeleton } from '../../components/FeedbackStates';
@@ -157,6 +173,17 @@ export function AdminUsersPage({ staffOnly = false }: { staffOnly?: boolean }) {
     }
   };
 
+  const roleIcon = (role: string) => {
+    switch (role) {
+      case 'ADMIN':
+        return ShieldCheck;
+      case 'STAFF':
+        return Shield;
+      default:
+        return UserCheck;
+    }
+  };
+
   return (
     <DashboardLayout
       title={staffOnly ? 'Staff Accounts' : 'User Management'}
@@ -168,7 +195,7 @@ export function AdminUsersPage({ staffOnly = false }: { staffOnly?: boolean }) {
             setEditingUser(null);
             setShowCreate((v) => !v);
           }}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-blue-700 px-3.5 sm:px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 whitespace-nowrap shrink-0"
+          className="btn btn-primary min-h-[44px] px-3.5 py-2 text-sm whitespace-nowrap shrink-0 sm:px-4"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Add Staff Account</span>
@@ -178,17 +205,34 @@ export function AdminUsersPage({ staffOnly = false }: { staffOnly?: boolean }) {
     >
       {error && <ErrorBanner message={error} onRetry={() => void load()} />}
 
+      {/* ── Create form ─────────────────────────────────── */}
       {showCreate && (
-        <form
+        <motion.form
           onSubmit={handleCreateStaff}
-          className="rounded-lg border border-slate-200 bg-white p-5 sm:p-6 space-y-4"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="relative overflow-hidden rounded-2xl border border-border p-5 shadow-soft sm:p-6 space-y-4"
         >
-          <h2 className="font-display text-base font-semibold text-slate-900">
-            Create Municipal Staff / Admin Account
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div aria-hidden="true" className="absolute inset-0 bg-mesh-royal" />
+          <div aria-hidden="true" className="absolute inset-0 bg-grid opacity-30" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-indigo-400/40 blur-3xl animate-drift-blob"
+          />
+
+          <div className="relative flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-royal text-white shadow-glow">
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <h2 className="font-display text-base font-semibold tracking-tight text-ink-900">
+              Create Municipal Staff / Admin Account
+            </h2>
+          </div>
+
+          <div className="relative grid gap-4 sm:grid-cols-2">
             <div>
-              <label htmlFor="staff-name" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="staff-name" className="block text-xs font-semibold text-ink-700">
                 Full name
               </label>
               <input
@@ -197,11 +241,11 @@ export function AdminUsersPage({ staffOnly = false }: { staffOnly?: boolean }) {
                 required
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                className="input mt-1.5"
               />
             </div>
             <div>
-              <label htmlFor="staff-email" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="staff-email" className="block text-xs font-semibold text-ink-700">
                 Email address
               </label>
               <input
@@ -210,11 +254,11 @@ export function AdminUsersPage({ staffOnly = false }: { staffOnly?: boolean }) {
                 required
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                className="input mt-1.5"
               />
             </div>
             <div>
-              <label htmlFor="staff-phone" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="staff-phone" className="block text-xs font-semibold text-ink-700">
                 Phone
               </label>
               <input
@@ -222,11 +266,11 @@ export function AdminUsersPage({ staffOnly = false }: { staffOnly?: boolean }) {
                 type="tel"
                 value={newPhone}
                 onChange={(e) => setNewPhone(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                className="input mt-1.5"
               />
             </div>
             <div>
-              <label htmlFor="staff-password" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="staff-password" className="block text-xs font-semibold text-ink-700">
                 Temporary password (min 8 chars)
               </label>
               <input
@@ -236,54 +280,69 @@ export function AdminUsersPage({ staffOnly = false }: { staffOnly?: boolean }) {
                 minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                className="input mt-1.5"
               />
             </div>
             <div>
-              <label htmlFor="staff-role" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="staff-role" className="block text-xs font-semibold text-ink-700">
                 Role
               </label>
               <select
                 id="staff-role"
                 value={newRole}
                 onChange={(e) => setNewRole(e.target.value as UserRole)}
-                className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+                className="input mt-1.5 appearance-none pr-8"
               >
                 <option value="STAFF">STAFF</option>
                 <option value="ADMIN">ADMIN</option>
               </select>
             </div>
           </div>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+
+          <div className="relative flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="min-h-[44px] rounded-md border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700"
+              className="btn btn-outline min-h-[44px] px-4 py-2 text-xs"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={createBusy}
-              className="min-h-[44px] rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-60"
+              className="btn btn-primary min-h-[44px] px-4 py-2 text-xs"
             >
               {createBusy ? 'Creating...' : 'Create Account'}
             </button>
           </div>
-        </form>
+        </motion.form>
       )}
 
+      {/* ── Edit form ───────────────────────────────────── */}
       {editingUser && (
-        <form
+        <motion.form
           onSubmit={handleEditSave}
-          className="rounded-lg border border-blue-200 bg-white p-5 sm:p-6 space-y-4"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+          className="relative overflow-hidden rounded-2xl border border-brand-200 bg-surface p-5 shadow-soft sm:p-6 space-y-4"
         >
-          <h2 className="font-display text-base font-semibold text-slate-900">
-            Edit Account: {editingUser.email}
-          </h2>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-200/40 blur-3xl"
+          />
+          <div className="relative flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-royal text-white shadow-glow">
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <h2 className="font-display text-base font-semibold tracking-tight text-ink-900">
+              Edit Account: {editingUser.email}
+            </h2>
+          </div>
+
+          <div className="relative grid gap-4 sm:grid-cols-3">
             <div>
-              <label htmlFor="edit-user-name" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="edit-user-name" className="block text-xs font-semibold text-ink-700">
                 Full name
               </label>
               <input
@@ -292,11 +351,11 @@ export function AdminUsersPage({ staffOnly = false }: { staffOnly?: boolean }) {
                 required
                 value={editName}
                 onChange={(e) => setEditName(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                className="input mt-1.5"
               />
             </div>
             <div>
-              <label htmlFor="edit-user-phone" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="edit-user-phone" className="block text-xs font-semibold text-ink-700">
                 Phone
               </label>
               <input
@@ -304,11 +363,11 @@ export function AdminUsersPage({ staffOnly = false }: { staffOnly?: boolean }) {
                 type="tel"
                 value={editPhone}
                 onChange={(e) => setEditPhone(e.target.value)}
-                className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                className="input mt-1.5"
               />
             </div>
             <div>
-              <label htmlFor="edit-user-role" className="block text-xs font-medium text-slate-700">
+              <label htmlFor="edit-user-role" className="block text-xs font-semibold text-ink-700">
                 Role
               </label>
               <select
@@ -316,7 +375,7 @@ export function AdminUsersPage({ staffOnly = false }: { staffOnly?: boolean }) {
                 value={editRole}
                 disabled={currentUser?.id === editingUser.id}
                 onChange={(e) => setEditRole(e.target.value as UserRole)}
-                className="mt-1 min-h-[44px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-50"
+                className="input mt-1.5 appearance-none pr-8 disabled:bg-ink-50"
               >
                 <option value="RESIDENT">RESIDENT</option>
                 <option value="STAFF">STAFF</option>
@@ -324,241 +383,367 @@ export function AdminUsersPage({ staffOnly = false }: { staffOnly?: boolean }) {
               </select>
             </div>
           </div>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+
+          <div className="relative flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={() => setEditingUser(null)}
-              className="min-h-[44px] rounded-md border border-slate-300 px-4 py-2 text-xs font-medium text-slate-700"
+              className="btn btn-outline min-h-[44px] px-4 py-2 text-xs"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={editBusy}
-              className="min-h-[44px] rounded-md bg-blue-700 px-4 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-60"
+              className="btn btn-primary min-h-[44px] px-4 py-2 text-xs"
             >
               {editBusy ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
-        </form>
+        </motion.form>
       )}
 
-      <div className="grid grid-cols-1 gap-3 rounded-lg border border-slate-200 bg-white p-4 sm:grid-cols-2 lg:flex lg:items-center">
-        <div className="relative sm:col-span-2 lg:flex-1 lg:min-w-56">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            aria-label="Search accounts"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(0);
-            }}
-            placeholder="Search by name, email, or phone..."
-            className="min-h-[44px] w-full rounded-md border border-slate-300 py-2 pl-9 pr-3 text-sm"
-          />
+      {/* ── Filters ─────────────────────────────────────── */}
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="relative overflow-hidden rounded-2xl border border-border p-4 shadow-soft"
+      >
+        <div aria-hidden="true" className="absolute inset-0 bg-mesh-royal" />
+        <div aria-hidden="true" className="absolute inset-0 bg-grid opacity-30" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-indigo-400/40 blur-3xl animate-drift-blob"
+        />
+
+        <div className="relative grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:items-center">
+          <div className="relative sm:col-span-2 lg:min-w-56 lg:flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              aria-label="Search accounts"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(0);
+              }}
+              placeholder="Search by name, email, or phone..."
+              className="input pl-9"
+            />
+          </div>
+
+          {!staffOnly && (
+            <div className="relative lg:w-44">
+              <Users
+                className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ink-400"
+                aria-hidden="true"
+              />
+              <select
+                aria-label="Filter by role"
+                value={roleFilter}
+                onChange={(e) => {
+                  setRoleFilter(e.target.value);
+                  setPage(0);
+                }}
+                className="input appearance-none pl-9 pr-8 text-sm"
+              >
+                <option value="">All Roles</option>
+                <option value="RESIDENT">Residents</option>
+                <option value="STAFF">Staff</option>
+                <option value="ADMIN">Admins</option>
+              </select>
+            </div>
+          )}
+
+          <div className="relative lg:w-44">
+            <ListFilter
+              className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-ink-400"
+              aria-hidden="true"
+            />
+            <select
+              aria-label="Filter by account status"
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(0);
+              }}
+              className="input appearance-none pl-9 pr-8 text-sm"
+            >
+              <option value="">All Statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          </div>
         </div>
-        {!staffOnly && (
-          <select
-            aria-label="Filter by role"
-            value={roleFilter}
-            onChange={(e) => {
-              setRoleFilter(e.target.value);
-              setPage(0);
-            }}
-            className="min-h-[44px] w-full lg:w-auto rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
-          >
-            <option value="">All Roles</option>
-            <option value="RESIDENT">Residents</option>
-            <option value="STAFF">Staff</option>
-            <option value="ADMIN">Admins</option>
-          </select>
-        )}
-        <select
-          aria-label="Filter by account status"
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(0);
-          }}
-          className="min-h-[44px] w-full lg:w-auto rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
-        >
-          <option value="">All Statuses</option>
-          <option value="ACTIVE">Active</option>
-          <option value="INACTIVE">Inactive</option>
-        </select>
-      </div>
+      </motion.div>
 
       {loading ? (
         <TableSkeleton rows={5} />
       ) : users.length === 0 ? (
         <EmptyState title="No accounts found" description="Try adjusting your search or role filters." />
       ) : (
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
-          {/* Mobile card list */}
-          <div className="divide-y divide-slate-200 md:hidden">
-            {users.map((u) => {
+        <>
+          {/* ── Mobile cards ─────────────────────────── */}
+          <div className="space-y-3 md:hidden">
+            {users.map((u, i) => {
               const isSelf = currentUser?.id === u.id;
+              const RoleIcon = roleIcon(u.role);
               return (
-                <div key={u.id} className="p-4 space-y-2.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-medium text-slate-900 truncate">{u.fullName}</p>
-                      <p className="text-xs text-slate-500 break-all">{u.email}</p>
+                <motion.div
+                  key={u.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: i * 0.03 }}
+                  className="perspective-800"
+                >
+                  <div
+                    className={`card-3d relative overflow-hidden rounded-2xl border border-border bg-surface p-4 shadow-soft ${
+                      u.accountStatus === 'ACTIVE' ? 'rail-left-accent' : 'rail-left-warn'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-royal text-sm font-bold text-white shadow-glow">
+                          {u.fullName.slice(0, 1).toUpperCase()}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-ink-900">{u.fullName}</p>
+                          <p className="text-xs text-ink-500 break-all">{u.email}</p>
+                        </div>
+                      </div>
+                      <span
+                        className={`shrink-0 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                          u.accountStatus === 'ACTIVE'
+                            ? 'border-accent-200/80 bg-accent-50 text-accent-700'
+                            : 'border-ink-200/80 bg-ink-100 text-ink-600'
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            u.accountStatus === 'ACTIVE' ? 'bg-accent-500' : 'bg-ink-400'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        {u.accountStatus}
+                      </span>
                     </div>
-                    <span
-                      className={`shrink-0 inline-flex rounded-md border px-2 py-0.5 text-xs font-medium ${
-                        u.accountStatus === 'ACTIVE'
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                          : 'border-slate-200 bg-slate-100 text-slate-600'
-                      }`}
-                    >
-                      {u.accountStatus}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-                    <span className="font-medium text-slate-800">{u.role}</span>
-                    <span>·</span>
-                    <span>{u.phone || 'No phone'}</span>
-                    <span>·</span>
-                    <span className="tabular-nums">{formatDate(u.createdAt)}</span>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => startEdit(u)}
-                      className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                    >
-                      Edit
-                    </button>
-                    {!isSelf && (
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700">
+                        <RoleIcon className="h-3 w-3" aria-hidden="true" />
+                        {u.role}
+                      </span>
+                      <span className="text-ink-500">{u.phone || 'No phone'}</span>
+                      <span className="text-ink-300">·</span>
+                      <span className="text-ink-500 tabular-nums">{formatDate(u.createdAt)}</span>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
                       <button
                         type="button"
-                        onClick={() => setToggleTarget(u)}
-                        className="min-h-[44px] flex-1 rounded-md border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                        onClick={() => startEdit(u)}
+                        className="btn btn-outline min-h-[44px] flex-1 px-3 py-2 text-xs"
                       >
-                        {u.accountStatus === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                        Edit
                       </button>
-                    )}
-                    {!isSelf && (
-                      <button
-                        type="button"
-                        aria-label={`Delete ${u.fullName}`}
-                        onClick={() => setDeleteTarget(u)}
-                        className="min-h-[44px] flex-1 rounded-md border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50"
-                      >
-                        Delete
-                      </button>
-                    )}
+                      {!isSelf && (
+                        <button
+                          type="button"
+                          onClick={() => setToggleTarget(u)}
+                          className="btn btn-outline min-h-[44px] flex-1 px-3 py-2 text-xs"
+                        >
+                          <Power className="h-3.5 w-3.5" aria-hidden="true" />
+                          {u.accountStatus === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                        </button>
+                      )}
+                      {!isSelf && (
+                        <button
+                          type="button"
+                          aria-label={`Delete ${u.fullName}`}
+                          onClick={() => setDeleteTarget(u)}
+                          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl border border-danger-200 bg-danger-50 px-3 py-2 text-xs font-semibold text-danger-700 transition-colors hover:bg-danger-100"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          Delete
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
 
-          {/* Desktop table */}
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
-                <tr>
-                  <th className="px-4 py-3">Name &amp; Email</th>
-                  <th className="px-4 py-3">Role</th>
-                  <th className="px-4 py-3">Phone</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Created</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {users.map((u) => {
-                  const isSelf = currentUser?.id === u.id;
-                  return (
-                    <tr key={u.id} className="hover:bg-slate-50">
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-slate-900">{u.fullName}</p>
-                        <p className="text-xs text-slate-500">{u.email}</p>
-                      </td>
-                      <td className="px-4 py-3 text-xs font-medium text-slate-700">{u.role}</td>
-                      <td className="px-4 py-3 text-xs text-slate-600">{u.phone || '—'}</td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`inline-flex rounded-md border px-2 py-0.5 text-xs font-medium ${
-                            u.accountStatus === 'ACTIVE'
-                              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                              : 'border-slate-200 bg-slate-100 text-slate-600'
-                          }`}
-                        >
-                          {u.accountStatus}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-xs text-slate-500 tabular-nums">
-                        {formatDate(u.createdAt)}
-                      </td>
-                      <td className="px-4 py-3 text-right whitespace-nowrap space-x-2">
-                        <button
-                          type="button"
-                          onClick={() => startEdit(u)}
-                          className="rounded-md border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                        >
-                          Edit
-                        </button>
-                        {!isSelf && (
+          {/* ── Desktop table ────────────────────────── */}
+          <div className="hidden overflow-hidden rounded-2xl border border-border bg-surface shadow-card md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-border bg-gradient-to-r from-indigo-50 via-surface to-brand-50 text-xs font-semibold uppercase tracking-wider text-ink-500">
+                  <tr>
+                    <th className="px-4 py-3.5">Name &amp; Email</th>
+                    <th className="px-4 py-3.5">Role</th>
+                    <th className="px-4 py-3.5">Phone</th>
+                    <th className="px-4 py-3.5">Status</th>
+                    <th className="px-4 py-3.5">Created</th>
+                    <th className="px-4 py-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/70">
+                  {users.map((u, i) => {
+                    const isSelf = currentUser?.id === u.id;
+                    const RoleIcon = roleIcon(u.role);
+                    return (
+                      <motion.tr
+                        key={u.id}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.25, delay: i * 0.02 }}
+                        className={`group transition-colors hover:bg-ink-50 ${
+                          u.accountStatus === 'ACTIVE' ? 'rail-left-accent' : 'rail-left-warn'
+                        }`}
+                      >
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-2.5">
+                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-royal text-xs font-bold text-white shadow-soft">
+                              {u.fullName.slice(0, 1).toUpperCase()}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate font-semibold text-ink-900">{u.fullName}</p>
+                              <p className="truncate text-xs text-ink-500">{u.email}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 whitespace-nowrap">
+                            <RoleIcon className="h-3 w-3" aria-hidden="true" />
+                            {u.role}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 text-xs text-ink-600">{u.phone || '—'}</td>
+                        <td className="px-4 py-3.5">
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                              u.accountStatus === 'ACTIVE'
+                                ? 'border-accent-200/80 bg-accent-50 text-accent-700'
+                                : 'border-ink-200/80 bg-ink-100 text-ink-600'
+                            }`}
+                          >
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                u.accountStatus === 'ACTIVE' ? 'bg-accent-500' : 'bg-ink-400'
+                              }`}
+                              aria-hidden="true"
+                            />
+                            {u.accountStatus}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3.5 text-xs text-ink-500 tabular-nums whitespace-nowrap">
+                          {formatDate(u.createdAt)}
+                        </td>
+                        <td className="px-4 py-3.5 text-right whitespace-nowrap space-x-1.5">
                           <button
                             type="button"
-                            onClick={() => setToggleTarget(u)}
-                            className="rounded-md border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                            onClick={() => startEdit(u)}
+                            className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-ink-700 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
                           >
-                            {u.accountStatus === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                            Edit
                           </button>
-                        )}
-                        {!isSelf && (
-                          <button
-                            type="button"
-                            aria-label={`Delete ${u.fullName}`}
-                            onClick={() => setDeleteTarget(u)}
-                            className="rounded-md border border-red-200 bg-white px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
-                          >
-                            Delete
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                          {!isSelf && (
+                            <button
+                              type="button"
+                              onClick={() => setToggleTarget(u)}
+                              className="rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-ink-700 transition-colors hover:border-warn-300 hover:bg-warn-50 hover:text-warn-700"
+                            >
+                              {u.accountStatus === 'ACTIVE' ? 'Deactivate' : 'Activate'}
+                            </button>
+                          )}
+                          {!isSelf && (
+                            <button
+                              type="button"
+                              aria-label={`Delete ${u.fullName}`}
+                              onClick={() => setDeleteTarget(u)}
+                              className="rounded-lg border border-danger-200 bg-danger-50 px-2.5 py-1 text-xs font-semibold text-danger-700 transition-colors hover:bg-danger-100"
+                            >
+                              Delete
+                            </button>
+                          )}
+                        </td>
+                      </motion.tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Pagination */}
+            <div className="flex flex-col gap-3 border-t border-border bg-gradient-to-r from-surface via-ink-50/60 to-surface px-4 py-3 text-xs text-ink-600 sm:flex-row sm:items-center sm:justify-between">
+              <span className="inline-flex items-center gap-2 tabular-nums">
+                <Sparkles className="h-3.5 w-3.5 text-indigo-500" aria-hidden="true" />
+                Showing <strong className="text-ink-900">{users.length}</strong> of{' '}
+                <strong className="text-ink-900">{totalElements}</strong> accounts
+              </span>
+              <div className="flex items-center justify-between gap-2 sm:justify-end">
+                <button
+                  type="button"
+                  disabled={page === 0}
+                  onClick={() => setPage((p) => Math.max(0, p - 1))}
+                  className="btn btn-outline min-h-[40px] px-3 py-1.5 text-xs disabled:opacity-50"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  Previous
+                </button>
+                <span className="rounded-full bg-ink-100 px-2.5 py-1 font-semibold text-ink-700 tabular-nums">
+                  Page {page + 1} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page + 1 >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="btn btn-outline min-h-[40px] px-3 py-1.5 text-xs disabled:opacity-50"
+                >
+                  Next
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+          {/* Mobile pagination below cards */}
+          <div className="flex flex-col gap-3 rounded-2xl border border-border bg-gradient-to-r from-surface via-ink-50/60 to-surface px-4 py-3 text-xs text-ink-600 shadow-soft sm:flex-row sm:items-center sm:justify-between md:hidden">
             <span className="tabular-nums">
-              Showing {users.length} of {totalElements} accounts
+              Showing <strong className="text-ink-900">{users.length}</strong> of{' '}
+              <strong className="text-ink-900">{totalElements}</strong> accounts
             </span>
-            <div className="flex items-center justify-between gap-2 sm:justify-end">
+            <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
                 disabled={page === 0}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
-                className="min-h-[44px] rounded border border-slate-300 px-3.5 py-2 hover:bg-slate-50 disabled:opacity-50"
+                className="btn btn-outline min-h-[44px] px-3.5 py-2 text-xs disabled:opacity-50"
               >
+                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 Previous
               </button>
-              <span className="tabular-nums">
+              <span className="rounded-full bg-ink-100 px-2.5 py-1 font-semibold text-ink-700 tabular-nums">
                 Page {page + 1} of {totalPages}
               </span>
               <button
                 type="button"
                 disabled={page + 1 >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
-                className="min-h-[44px] rounded border border-slate-300 px-3.5 py-2 hover:bg-slate-50 disabled:opacity-50"
+                className="btn btn-outline min-h-[44px] px-3.5 py-2 text-xs disabled:opacity-50"
               >
                 Next
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
-        </div>
+        </>
       )}
 
       <ConfirmModal
